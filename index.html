@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusPass — Institut Bisnis dan Informatika Kosgoro 1957</title>
+    <link rel="icon" type="image/png" href="assets/img/logo-ibi-k57.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-slate-50 text-slate-800">
+
+    <!-- Navbar Institusi -->
+    <header class="w-full bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <img src="assets/img/logo-ibi-k57.png" alt="Logo IBI Kosgoro 1957" class="w-9 h-9 object-contain shrink-0">
+                <div>
+                    <span class="font-extrabold text-sm sm:text-base text-slate-900 tracking-tight">IBI Kosgoro 1957</span>
+                    <span class="text-xs font-semibold text-orange-600 ml-1.5">• CampusPass</span>
+                </div>
+            </div>
+            
+            <nav class="hidden md:flex items-center gap-1.5 text-xs font-semibold text-slate-600">
+                <a href="pages/peserta/eksplor.html" class="px-3 py-1.5 rounded-lg hover:text-slate-900 hover:bg-slate-100 transition">Jelajah Event</a>
+                <a href="pages/panitia/login.html" class="px-3 py-1.5 rounded-lg hover:text-slate-900 hover:bg-slate-100 transition">Portal Panitia</a>
+                <a href="pages/admin/dashboard.html" class="px-3 py-1.5 rounded-lg hover:text-slate-900 hover:bg-slate-100 transition">Direktorat Kemahasiswaan</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-5xl w-full mx-auto px-4 py-8 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+
+        <!-- Left Showcase: Editorial Campus Branding -->
+        <div class="lg:col-span-6 space-y-6">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-50 border border-orange-200 text-orange-700 text-xs font-semibold">
+                <span class="w-2 h-2 rounded-full bg-orange-500 animate-pulse"></span>
+                Sistem E-Ticket & Presensi Resmi
+            </div>
+
+            <div class="space-y-3">
+                <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
+                    Akses Event Kampus & Presensi Presisi Tinggi.
+                </h1>
+                <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+                    Platform terpadu civitas akademika IBI Kosgoro 1957 untuk pendaftaran kegiatan, penerbitan tiket digital, dan validasi kehadiran berbasis <strong>Kode Unik Teks</strong> tanpa ketergantungan QR Code.
+                </p>
+            </div>
+
+            <!-- Value Proposition Pillars -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                <div class="p-4 rounded-xl bg-white border border-slate-200 shadow-2xs space-y-1">
+                    <div class="w-7 h-7 rounded-lg bg-orange-50 text-orange-600 flex items-center justify-center font-bold text-xs">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                    </div>
+                    <p class="font-bold text-xs text-slate-900">Validasi Kode Unik Teks</p>
+                    <p class="text-[11px] text-slate-500">Mencegah tiket terduplikasi dan mempercepat antrean gerbang.</p>
+                </div>
+
+                <div class="p-4 rounded-xl bg-white border border-slate-200 shadow-2xs space-y-1">
+                    <div class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-xs">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    </div>
+                    <p class="font-bold text-xs text-slate-900">Anti-Bentrok Jadwal</p>
+                    <p class="text-[11px] text-slate-500">Sistem otomatis menolak registrasi event yang bertabrakan waktu.</p>
+                </div>
+            </div>
+
+            <!-- Status Indicator -->
+            <div class="flex items-center gap-3 p-3.5 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-600">
+                <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                <span>Terhubung dengan REST API Backend & Basis Data Supabase (PostgreSQL).</span>
+            </div>
+        </div>
+
+        <!-- Right Side: Auth Form Container -->
+        <div class="lg:col-span-6 bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
+            
+            <!-- Tab Switcher -->
+            <div class="grid grid-cols-2 p-1 bg-slate-100 rounded-xl text-xs font-bold text-slate-600">
+                <button type="button" id="tabBtnMasuk" onclick="switchAuthTab('masuk')" class="py-2.5 rounded-lg bg-white text-slate-900 shadow-xs transition">
+                    Masuk Akun
+                </button>
+                <button type="button" id="tabBtnDaftar" onclick="switchAuthTab('daftar')" class="py-2.5 rounded-lg text-slate-600 hover:text-slate-900 transition">
+                    Pendaftaran Mahasiswa
+                </button>
+            </div>
+
+            <!-- Form: Masuk -->
+            <div id="sectionMasuk" class="space-y-4">
+                <form id="loginForm" onsubmit="handlePortalLogin(event)" class="space-y-4">
+                    <div>
+                        <div class="flex justify-between items-center mb-1 text-xs">
+                            <label class="font-bold text-slate-700">Email Kampus atau NIM / NIP</label>
+                            <span class="text-slate-400 text-[11px]">Siswa / Panitia / Admin</span>
+                        </div>
+                        <input type="text" id="loginIdentifier" required placeholder="Contoh: 2110512034 atau admin@ibikosgoro1957.ac.id" value="2110512034" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100 transition">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between items-center mb-1 text-xs">
+                            <label class="font-bold text-slate-700">Kata Sandi</label>
+                            <span class="text-slate-400 text-[10px]">Default demo: password123</span>
+                        </div>
+                        <input type="password" id="loginPassword" required value="password123" class="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100 transition">
+                    </div>
+
+                    <!-- Preset Demo Buttons for Testing Convenience -->
+                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">PILIHAN AKUN DEMO SEED SUPABASE:</p>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" onclick="fillPreset('2110512034', 'password123')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 hover:border-orange-400">
+                                🎓 Mahasiswa (Arya)
+                            </button>
+                            <button type="button" onclick="fillPreset('PAN-FASILKOM', 'password123')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 hover:border-orange-400">
+                                🎫 Panitia (BEM)
+                            </button>
+                            <button type="button" onclick="fillPreset('ADM-K57', 'password123')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 hover:border-orange-400">
+                                🏛️ Admin Kampus
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" id="btnLoginSubmit" class="btn-primary w-full py-3 text-sm font-bold">
+                        Masuk ke Portal Resmi &rarr;
+                    </button>
+                </form>
+
+                <!-- Shortcut Box for Panitia & Admin Direct Access -->
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
+                    <div>
+                        <p class="font-bold text-slate-900">Petugas Panitia / Administrator?</p>
+                        <p class="text-slate-500 text-[11px]">Validasi kode check-in atau kelola event</p>
+                    </div>
+                    <div class="flex gap-1.5 shrink-0">
+                        <a href="pages/panitia/login.html" class="px-2.5 py-1.5 rounded-lg bg-orange-100 text-orange-700 font-bold hover:bg-orange-200 transition">Panitia</a>
+                        <a href="pages/admin/dashboard.html" class="px-2.5 py-1.5 rounded-lg bg-slate-200 text-slate-800 font-bold hover:bg-slate-300 transition">Admin</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form: Pendaftaran Peserta Baru -->
+            <div id="sectionDaftar" class="hidden space-y-4">
+                <form id="registerForm" onsubmit="handlePortalRegister(event)" class="space-y-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap Mahasiswa *</label>
+                        <input type="text" id="regName" required placeholder="Contoh: Muhammad Rizky" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-orange-500">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">NIM Mahasiswa *</label>
+                            <input type="text" id="regNim" required placeholder="2210512099" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-orange-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Program Studi *</label>
+                            <select id="regProdi" class="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 bg-white">
+                                <option value="Sistem Informasi">Sistem Informasi</option>
+                                <option value="Teknik Informatika">Teknik Informatika</option>
+                                <option value="Manajemen">Manajemen</option>
+                                <option value="Ilmu Komunikasi">Ilmu Komunikasi</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Email Kampus *</label>
+                        <input type="email" id="regEmail" required placeholder="nama@ibikosgoro1957.ac.id" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-orange-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Kata Sandi Akun *</label>
+                        <input type="password" id="regPass" required placeholder="Minimal 8 karakter" minlength="8" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-orange-500">
+                    </div>
+
+                    <button type="submit" id="btnRegSubmit" class="btn-primary w-full py-3 text-sm font-bold">
+                        Daftar Sebagai Mahasiswa &rarr;
+                    </button>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-5 text-center text-xs text-slate-500 border-t border-slate-200 bg-white">
+        &copy; 2026 Institut Bisnis dan Informatika Kosgoro 1957 • CampusPass E-Ticketing System
+    </footer>
+
+    <script src="js/api.js"></script>
+    <script>
+        function switchAuthTab(tab) {
+            const secM = document.getElementById('sectionMasuk');
+            const secD = document.getElementById('sectionDaftar');
+            const btnM = document.getElementById('tabBtnMasuk');
+            const btnD = document.getElementById('tabBtnDaftar');
+
+            if (tab === 'masuk') {
+                secM.classList.remove('hidden');
+                secD.classList.add('hidden');
+                btnM.className = "py-2.5 rounded-lg bg-white text-slate-900 shadow-xs transition";
+                btnD.className = "py-2.5 rounded-lg text-slate-600 hover:text-slate-900 transition";
+            } else {
+                secM.classList.add('hidden');
+                secD.classList.remove('hidden');
+                btnD.className = "py-2.5 rounded-lg bg-white text-slate-900 shadow-xs transition";
+                btnM.className = "py-2.5 rounded-lg text-slate-600 hover:text-slate-900 transition";
+            }
+        }
+
+        function fillPreset(id, pass) {
+            document.getElementById('loginIdentifier').value = id;
+            document.getElementById('loginPassword').value = pass;
+        }
+
+        async function handlePortalLogin(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btnLoginSubmit');
+            const orig = btn.innerText;
+            btn.disabled = true;
+            btn.innerText = "Memverifikasi...";
+
+            const id = document.getElementById('loginIdentifier').value.trim();
+            const pass = document.getElementById('loginPassword').value;
+
+            try {
+                const res = await CampusAPI.auth.login(id, pass);
+                CampusAPI.showToast("Login berhasil! Mengalihkan ke dashboard...", "success");
+
+                const role = res.data.user.role;
+                setTimeout(() => {
+                    if (role === 'panitia') {
+                        window.location.href = "pages/panitia/dashboard.html";
+                    } else if (role === 'admin') {
+                        window.location.href = "pages/admin/dashboard.html";
+                    } else {
+                        window.location.href = "pages/peserta/dashboard.html";
+                    }
+                }, 800);
+            } catch (err) {
+                CampusAPI.showToast(err.message, "error");
+                btn.disabled = false;
+                btn.innerText = orig;
+            }
+        }
+
+        async function handlePortalRegister(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btnRegSubmit');
+            const orig = btn.innerText;
+            btn.disabled = true;
+            btn.innerText = "Mendaftarkan...";
+
+            const payload = {
+                name: document.getElementById('regName').value.trim(),
+                nim_nip: document.getElementById('regNim').value.trim(),
+                prodi: document.getElementById('regProdi').value,
+                email: document.getElementById('regEmail').value.trim(),
+                password: document.getElementById('regPass').value
+            };
+
+            try {
+                await CampusAPI.auth.register(payload);
+                CampusAPI.showToast("Pendaftaran berhasil! Mengalihkan ke Portal Mahasiswa...", "success");
+                setTimeout(() => {
+                    window.location.href = "pages/peserta/dashboard.html";
+                }, 900);
+            } catch (err) {
+                CampusAPI.showToast(err.message, "error");
+                btn.disabled = false;
+                btn.innerText = orig;
+            }
+        }
+    </script>
+</body>
+</html>

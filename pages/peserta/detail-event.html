@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Kegiatan — CampusPass IBI Kosgoro 1957</title>
+    <link rel="icon" type="image/png" href="../../assets/img/logo-ibi-k57.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="../../css/style.css">
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-slate-50 text-slate-800">
+
+    <!-- Top Navigation -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <a href="dashboard.html" class="shrink-0"><img src="../../assets/img/logo-ibi-k57.png" alt="Logo IBI Kosgoro 1957" class="w-9 h-9 object-contain"></a>
+                <a href="eksplor.html" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                    Kembali ke Eksplor
+                </a>
+            </div>
+            <span class="badge-clean badge-brand text-[11px]">
+                Kegiatan Terakreditasi IBI-K57
+            </span>
+        </div>
+    </header>
+
+    <main id="eventDetailContent" class="max-w-4xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6">
+        <div class="p-12 text-center text-xs font-semibold text-slate-400">
+            Memuat detail acara dari database...
+        </div>
+    </main>
+
+    <footer class="py-5 text-center text-xs text-slate-500 border-t border-slate-200 bg-white">
+        &copy; 2026 Institut Bisnis dan Informatika Kosgoro 1957 • CampusPass
+    </footer>
+
+    <script src="../../js/api.js"></script>
+    <script>
+        let chosenTier = "Reguler Mahasiswa";
+        let currentEvent = null;
+
+        function pickTier(tier, el) {
+            chosenTier = tier;
+            document.querySelectorAll('.tier-box').forEach(b => {
+                b.className = "tier-box cursor-pointer p-4 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition space-y-1";
+            });
+            el.className = "tier-box cursor-pointer p-4 rounded-xl border-2 border-orange-600 bg-orange-50/50 transition space-y-1";
+        }
+
+        async function loadEventDetail() {
+            const params = new URLSearchParams(window.location.search);
+            const eventId = Number(params.get('id')) || 101;
+            const container = document.getElementById('eventDetailContent');
+
+            try {
+                const res = await CampusAPI.events.getById(eventId);
+                const ev = res.data;
+                currentEvent = ev;
+
+                const quota = Number(ev.quota);
+                const registered = Number(ev.registered_count || 0);
+                const remaining = Math.max(0, quota - registered);
+                const percent = quota > 0 ? Math.min(100, Math.round((registered / quota) * 100)) : 0;
+                const isFull = remaining === 0;
+
+                container.innerHTML = `
+                    <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs animate-fade-up">
+                        <div class="h-64 sm:h-80 relative bg-slate-900">
+                            <img src="${ev.banner_url || 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&q=80&w=900'}" alt="${ev.title}" class="w-full h-full object-cover opacity-90">
+                            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent"></div>
+                            <div class="absolute bottom-5 left-5 right-5 flex justify-between items-end text-white">
+                                <div class="space-y-1">
+                                    <span class="badge-clean bg-orange-600 text-white text-[11px] font-bold">
+                                        ${ev.category}
+                                    </span>
+                                    <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">${ev.title}</h1>
+                                    <p class="text-xs text-slate-300">Diselenggarakan oleh: <strong>${ev.organizer}</strong></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-6 sm:p-8 space-y-6">
+                            
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-3">
+                                    <div class="w-9 h-9 rounded-lg bg-white border border-slate-200 text-slate-600 flex items-center justify-center shrink-0">
+                                        <svg class="w-4 h-4 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                    </div>
+                                    <div class="text-xs">
+                                        <p class="text-slate-400 font-semibold text-[10px] uppercase">TANGGAL PELAKSANAAN</p>
+                                        <p class="font-bold text-slate-900">${ev.event_date}</p>
+                                    </div>
+                                </div>
+
+                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-3">
+                                    <div class="w-9 h-9 rounded-lg bg-white border border-slate-200 text-slate-600 flex items-center justify-center shrink-0">
+                                        <svg class="w-4 h-4 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                    </div>
+                                    <div class="text-xs">
+                                        <p class="text-slate-400 font-semibold text-[10px] uppercase">WAKTU KEGIATAN</p>
+                                        <p class="font-bold text-slate-900">${ev.start_time} – ${ev.end_time} WIB</p>
+                                    </div>
+                                </div>
+
+                                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-3">
+                                    <div class="w-9 h-9 rounded-lg bg-white border border-slate-200 text-slate-600 flex items-center justify-center shrink-0">
+                                        <svg class="w-4 h-4 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                    </div>
+                                    <div class="text-xs truncate">
+                                        <p class="text-slate-400 font-semibold text-[10px] uppercase">LOKASI ACARA</p>
+                                        <p class="font-bold text-slate-900 truncate">${ev.location}</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                                <div class="flex justify-between items-center text-xs font-bold">
+                                    <span class="text-slate-700">Kapasitas Kursi Mahasiswa</span>
+                                    <span class="badge-clean ${isFull ? 'bg-rose-100 text-rose-700' : 'badge-brand'}">
+                                        ${isFull ? 'KUOTA HABIS' : `Tersisa ${remaining} dari ${quota} Kursi`}
+                                    </span>
+                                </div>
+                                <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                                    <div class="h-full ${isFull ? 'bg-rose-600' : 'bg-orange-600'} rounded-full transition-all duration-300" style="width: ${percent}%"></div>
+                                </div>
+                                <p class="text-[11px] text-slate-500">
+                                    Sistem memverifikasi kuota dan jadwal bentrok di server database sebelum mengeluarkan kode tiket.
+                                </p>
+                            </div>
+
+                            <div class="space-y-2">
+                                <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider text-xs">Deskripsi Kegiatan</h2>
+                                <p class="text-sm text-slate-600 leading-relaxed">${ev.description || 'Tidak ada deskripsi rinci.'}</p>
+                            </div>
+
+                            <div class="space-y-2">
+                                <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider text-xs">Benefit Akademik Mahasiswa</h2>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                                    <div class="p-3.5 rounded-xl border border-slate-200 flex items-start gap-2.5">
+                                        <svg class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                        <div>
+                                            <p class="font-bold text-slate-900">Poin SKK Kemahasiswaan (${ev.skk_points || '+2 SKK'})</p>
+                                            <p class="text-slate-500">Tercatat resmi untuk syarat kelulusan & sidang sarjana.</p>
+                                        </div>
+                                    </div>
+                                    <div class="p-3.5 rounded-xl border border-slate-200 flex items-start gap-2.5">
+                                        <svg class="w-4 h-4 text-orange-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z"/></svg>
+                                        <div>
+                                            <p class="font-bold text-slate-900">Kode Unik E-Ticket Instan</p>
+                                            <p class="text-slate-500">Penerbitan kode KMP-XXXXXX langsung ke dompet tiket Anda.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="space-y-2.5">
+                                <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider text-xs">Kategori Pendaftaran</h2>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                                    <div onclick="pickTier('Reguler Mahasiswa', this)" class="tier-box cursor-pointer p-4 rounded-xl border-2 border-orange-600 bg-orange-50/50 transition space-y-1">
+                                        <div class="flex justify-between font-bold text-sm">
+                                            <span class="text-slate-900">Reguler Mahasiswa</span>
+                                            <span class="text-orange-600">GRATIS</span>
+                                        </div>
+                                        <p class="text-slate-500">Akses kegiatan, e-ticket kode unik, dan presensi SKK.</p>
+                                    </div>
+                                    <div onclick="pickTier('Delegasi HIMA / UKM', this)" class="tier-box cursor-pointer p-4 rounded-xl border border-slate-200 bg-white hover:border-slate-300 transition space-y-1">
+                                        <div class="flex justify-between font-bold text-sm">
+                                            <span class="text-slate-900">Delegasi HIMA / UKM</span>
+                                            <span class="text-orange-600">GRATIS</span>
+                                        </div>
+                                        <p class="text-slate-500">Khusus pengurus organisasi kemahasiswaan terafiliasi.</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="pt-5 border-t border-slate-200 flex flex-col sm:flex-row justify-between items-center gap-4">
+                                <div>
+                                    <span class="text-[10px] font-bold text-slate-400 uppercase">AKSES RESMI CIVITAS IBI-K57</span>
+                                    <p class="text-lg font-extrabold text-slate-900">Bebas Biaya (Gratis)</p>
+                                </div>
+                                <button type="button" id="btnClaimTicket" onclick="handleClaimRegistration(${ev.id})" ${isFull ? 'disabled' : ''} class="btn-primary w-full sm:w-auto px-7 py-3 text-sm font-bold disabled:opacity-50 disabled:cursor-not-allowed">
+                                    ${isFull ? 'Kuota Telah Terpenuhi' : 'Daftar Event & Dapatkan Kode Unik &rarr;'}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } catch (err) {
+                container.innerHTML = `
+                    <div class="p-8 text-center bg-rose-50 border border-rose-200 rounded-2xl text-rose-700">
+                        <p class="font-bold text-sm">Gagal memuat event.</p>
+                        <p class="text-xs mt-1">${err.message}</p>
+                    </div>
+                `;
+            }
+        }
+
+        async function handleClaimRegistration(evId) {
+            const user = CampusAPI.auth.getUser();
+            if (!user) {
+                CampusAPI.showToast("Silakan masuk dengan akun mahasiswa terlebih dahulu untuk mendaftar.", "warning");
+                setTimeout(() => {
+                    window.location.href = "../../index.html";
+                }, 1000);
+                return;
+            }
+
+            const btn = document.getElementById('btnClaimTicket');
+            const orig = btn.innerText;
+            btn.disabled = true;
+            btn.innerText = "Memproses Registrasi...";
+
+            try {
+                const res = await CampusAPI.tickets.claim(evId, chosenTier);
+                CampusAPI.showToast(`Tiket Terbit! Kode Anda: ${res.data.ticket_code}`, "success");
+                setTimeout(() => {
+                    window.location.href = "tiket-saya.html";
+                }, 1200);
+            } catch (err) {
+                CampusAPI.showToast(err.message, "error");
+                btn.disabled = false;
+                btn.innerText = orig;
+            }
+        }
+
+        loadEventDetail();
+    </script>
+</body>
+</html>

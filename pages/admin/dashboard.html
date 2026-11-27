@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Konsol Kemahasiswaan — CampusPass IBI Kosgoro 1957</title>
+    <link rel="icon" type="image/png" href="../../assets/img/logo-ibi-k57.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="../../css/style.css">
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-slate-50 text-slate-800">
+
+    <!-- Top Admin Bar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <a href="../../index.html" class="shrink-0"><img src="../../assets/img/logo-ibi-k57.png" alt="Logo IBI Kosgoro 1957" class="w-9 h-9 object-contain"></a>
+                <div>
+                    <p class="font-bold text-sm text-slate-900 leading-none">Direktorat Kemahasiswaan</p>
+                    <p id="adminUserIdentityLabel" class="text-[11px] font-semibold text-slate-500">Konsol Pengawasan & Otorisasi Pusat</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <button type="button" onclick="loadAdminOverview()" class="text-xs font-semibold text-slate-600 hover:text-orange-600 px-3 py-1.5 rounded-lg border border-slate-200 bg-white">
+                    ↻ Refresh Data
+                </button>
+                <button type="button" onclick="CampusAPI.auth.logout()" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold hover:bg-rose-50 hover:text-rose-600 transition">
+                    Keluar
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+        <!-- Header Panel -->
+        <div class="p-6 rounded-2xl bg-white border border-slate-200 shadow-xs flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                    <span class="badge-clean badge-brand text-[10px]">ADMINISTRATOR PUSAT</span>
+                    <span class="text-xs text-slate-400">• Institut Bisnis dan Informatika Kosgoro 1957</span>
+                </div>
+                <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Pusat Otorisasi & Audit Presensi</h1>
+                <p class="text-xs text-slate-500">Kelola kuota, verifikasi pengajuan event BEM/HIMA, dan pantau rekapitulasi kehadiran mahasiswa.</p>
+            </div>
+            <span class="badge-clean badge-success px-3 py-1.5 text-xs">
+                ● Live Database Supabase
+            </span>
+        </div>
+
+        <!-- 4 KPI Metrics -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-1">
+                <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">EVENT AKTIF (ON)</p>
+                <p id="admActiveEvents" class="text-3xl font-extrabold text-slate-900">0</p>
+                <p class="text-[11px] text-slate-500">Terbuka untuk pendaftaran</p>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-1">
+                <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">MENUNGGU VERIFIKASI</p>
+                <p id="admPendingEvents" class="text-3xl font-extrabold text-orange-600">0</p>
+                <p class="text-[11px] text-slate-500">Proposal butuh persetujuan</p>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-1">
+                <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">TOTAL REGISTRASI</p>
+                <p id="admTotalParticipants" class="text-3xl font-extrabold text-slate-900">0</p>
+                <p class="text-[11px] text-emerald-600 font-semibold">Tercatat di Supabase</p>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-1">
+                <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">PRESENSI GERBANG</p>
+                <p id="admCheckedInTotal" class="text-3xl font-extrabold text-emerald-600">0</p>
+                <p class="text-[11px] text-slate-500">Check-in terverifikasi</p>
+            </div>
+        </div>
+
+        <!-- Split Grid: Event Approval List & Security Audit Logs -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <!-- Left: Events Management -->
+            <div class="lg:col-span-7 space-y-4">
+                <div class="flex justify-between items-center border-b border-slate-200 pb-3">
+                    <h2 class="text-base font-bold text-slate-900">Daftar Agenda & Otorisasi Event</h2>
+                    <span id="eventCountLabel" class="text-xs text-slate-400">Total 0 Event</span>
+                </div>
+                <div id="adminEventCards" class="space-y-3.5">
+                    <div class="p-8 text-center text-xs text-slate-400 bg-white rounded-xl border border-slate-200">
+                        Memuat event dari Supabase...
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: System Audit & Access Logs -->
+            <div class="lg:col-span-5 space-y-4">
+                <div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-4">
+                    <div class="flex justify-between items-center border-b border-slate-200 pb-3">
+                        <h2 class="text-base font-bold text-slate-900">Presensi & Log Masuk Terkini</h2>
+                        <span class="badge-clean badge-neutral text-[10px]">Real-time</span>
+                    </div>
+                    <div id="adminAuditLogs" class="space-y-3 max-h-[500px] overflow-y-auto pr-1"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="py-5 text-center text-xs text-slate-500 border-t border-slate-200 bg-white">
+        Direktorat Kemahasiswaan • Institut Bisnis dan Informatika Kosgoro 1957
+    </footer>
+
+    <script src="../../js/api.js"></script>
+    <script>
+        const user = CampusAPI.auth.requireRole('admin');
+
+        if (user) {
+            document.getElementById('adminUserIdentityLabel').innerText = `${user.name} • Administrator`;
+        }
+
+        async function approveEvent(id) {
+            try {
+                await CampusAPI.events.updateStatus(id, 'on');
+                CampusAPI.showToast("Event resmi disetujui (Status: ON) dan tayang ke mahasiswa!", "success");
+                loadAdminOverview();
+            } catch (err) {
+                CampusAPI.showToast(err.message, "error");
+            }
+        }
+
+        async function loadAdminOverview() {
+            try {
+                const res = await CampusAPI.admin.getOverview();
+                const { kpi, events, recent_logs } = res.data;
+
+                document.getElementById('admActiveEvents').innerText = kpi.active_events;
+                document.getElementById('admPendingEvents').innerText = kpi.pending_events;
+                document.getElementById('admTotalParticipants').innerText = kpi.total_registrations;
+                document.getElementById('admCheckedInTotal').innerText = kpi.checked_in_total;
+                document.getElementById('eventCountLabel').innerText = `Total ${events.length} Event`;
+
+                // Render Events Cards
+                const container = document.getElementById('adminEventCards');
+                container.innerHTML = '';
+
+                if (events.length === 0) {
+                    container.innerHTML = `<div class="p-6 text-center text-xs text-slate-400 bg-white rounded-xl border border-slate-200">Belum ada event terdaftar.</div>`;
+                } else {
+                    events.forEach(ev => {
+                        const isPending = ev.status === 'pending';
+                        container.innerHTML += `
+                            <div class="p-4 sm:p-5 rounded-xl bg-white border border-slate-200 space-y-2.5 animate-fade-up">
+                                <div class="flex justify-between items-center text-xs">
+                                    <span class="font-bold text-orange-600 uppercase text-[11px]">${ev.organizer}</span>
+                                    <span class="badge-clean ${isPending ? 'badge-warning' : (ev.status === 'on' ? 'badge-success' : 'badge-neutral')} text-[10px]">
+                                        ${isPending ? 'Menunggu Review Admin' : (ev.status === 'on' ? 'Aktif (ON)' : 'Ditutup (OFF)')}
+                                    </span>
+                                </div>
+                                <h3 class="text-base font-bold text-slate-900">${ev.title}</h3>
+                                <p class="text-xs text-slate-500">📅 ${ev.event_date} • 📍 ${ev.location} • Target: ${ev.quota} Mhs</p>
+                                <div class="pt-2 border-t border-slate-100 flex justify-between items-center gap-2">
+                                    <span class="text-xs font-semibold text-slate-600">Terdaftar: ${ev.registered_count || 0}/${ev.quota} Kursi</span>
+                                    ${isPending
+                                        ? `<button onclick="approveEvent(${ev.id})" class="btn-primary py-1.5 px-3.5 text-xs font-bold">✓ Setujui Event (ON)</button>`
+                                        : `<span class="badge-clean badge-neutral text-[11px]">✓ Terverifikasi</span>`
+                                    }
+                                </div>
+                            </div>
+                        `;
+                    });
+                }
+
+                // Render Recent Logs
+                const logBox = document.getElementById('adminAuditLogs');
+                logBox.innerHTML = '';
+
+                if (recent_logs.length === 0) {
+                    logBox.innerHTML = `<div class="p-4 text-center text-xs text-slate-400">Belum ada aktivitas presensi gerbang tercatat.</div>`;
+                } else {
+                    recent_logs.forEach(l => {
+                        logBox.innerHTML += `
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1 text-xs animate-fade-up">
+                                <div class="flex justify-between items-center">
+                                    <p class="font-bold text-slate-900">${l.participant_name}</p>
+                                    <span class="text-[10px] text-slate-400">${new Date(l.checked_in_at).toLocaleTimeString('id-ID')} WIB</span>
+                                </div>
+                                <p class="text-slate-600 leading-relaxed text-[11px]">
+                                    Presensi gerbang: <strong class="font-mono-code">${l.ticket_code}</strong> di acara <em>${l.event_title}</em> (${l.gate_name} • Petugas: ${l.officer_name}).
+                                </p>
+                            </div>
+                        `;
+                    });
+                }
+            } catch (err) {
+                CampusAPI.showToast("Gagal memuat overview: " + err.message, "error");
+            }
+        }
+
+        loadAdminOverview();
+    </script>
+</body>
+</html>

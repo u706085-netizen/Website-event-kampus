@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Validasi Gerbang & Operasional Panitia — CampusPass IBI-K57</title>
+    <link rel="icon" type="image/png" href="../../assets/img/logo-ibi-k57.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="../../css/style.css">
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-slate-50 text-slate-800">
+
+    <!-- Top Navigation -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <a href="../../index.html" class="shrink-0"><img src="../../assets/img/logo-ibi-k57.png" alt="Logo IBI Kosgoro 1957" class="w-9 h-9 object-contain"></a>
+                <div>
+                    <p class="font-extrabold text-sm text-slate-900 leading-none">CampusPass</p>
+                    <p id="officerIdentityLabel" class="text-[11px] font-semibold text-slate-500">Operasional Panitia & Validasi Gerbang</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <button type="button" onclick="toggleCreateEventModal(true)" class="btn-primary py-2 px-3.5 text-xs font-bold">
+                    + Ajukan Event Baru
+                </button>
+                <button type="button" onclick="CampusAPI.auth.logout()" class="text-xs font-bold text-slate-500 hover:text-rose-600 transition">
+                    Keluar
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+        <!-- Top Event Selector & Status Controls -->
+        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs">
+            <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span id="gateStatusBadge" class="badge-clean badge-brand text-[10px]">OPERASIONAL GERBANG AKTIF</span>
+                    <span id="eventLifecycleBadge" class="badge-clean badge-success text-[10px]">STATUS: ON</span>
+                </div>
+                <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight mt-1">Meja Validasi & Presensi Peserta</h1>
+            </div>
+            
+            <div class="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
+                <select id="gateEventSelect" onchange="onSelectedEventChange()" class="flex-1 sm:w-72 px-3.5 py-2.5 text-xs sm:text-sm font-semibold rounded-xl bg-white border border-slate-200 focus:outline-none focus:border-orange-500">
+                    <option value="">Memuat event penugasan...</option>
+                </select>
+                
+                <button id="btnAdminValidate" onclick="approveCurrentEvent()" class="hidden px-3.5 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition shrink-0">
+                    ✓ Validasi Admin (ON)
+                </button>
+
+                <button id="btnEndEvent" onclick="toggleEndEventModal(true)" class="px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 text-xs font-bold hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 transition shrink-0">
+                    Akhiri Acara (OFF)
+                </button>
+            </div>
+        </div>
+
+        <!-- Banner PENDING -->
+        <div id="eventPendingBanner" class="hidden p-4 rounded-xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg bg-amber-500 text-white flex items-center justify-center font-bold shrink-0">
+                    ⏳
+                </div>
+                <div>
+                    <p class="font-bold text-amber-900">Menunggu Validasi Direktorat Kemahasiswaan (Status: PENDING)</p>
+                    <p class="text-amber-700 text-[11px]">Event belum ditayangkan ke mahasiswa sampai admin menyetujuinya menjadi ON.</p>
+                </div>
+            </div>
+            <button id="btnApprovePendingQuick" onclick="approveCurrentEvent()" class="hidden px-3.5 py-2 rounded-lg bg-amber-600 text-white text-xs font-bold hover:bg-amber-700 shrink-0">
+                Setujui & Aktifkan (ON)
+            </button>
+        </div>
+
+        <!-- Banner CLOSED (Status OFF) -->
+        <div id="eventClosedBanner" class="hidden p-4 rounded-xl bg-slate-100 border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg bg-slate-800 text-white flex items-center justify-center font-bold shrink-0">
+                    🔒
+                </div>
+                <div>
+                    <p class="font-bold text-slate-900">Kegiatan Telah Berakhir (Status: OFF)</p>
+                    <p class="text-slate-600 text-[11px]">Validasi kode gerbang telah ditutup. Data manifest absensi telah tersimpan permanen.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Metadata Event Aktif -->
+        <div id="selectedEventMetaCard" class="hidden p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 flex flex-col sm:flex-row gap-4 items-start sm:items-center">
+            <img id="selectedEventPosterImg" src="" alt="Poster Event" class="w-full sm:w-28 h-32 sm:h-24 object-cover rounded-xl border border-slate-200 bg-slate-100 shrink-0">
+            <div class="space-y-1 flex-1 min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span id="metaEventCategory" class="badge-clean badge-brand text-[10px]"></span>
+                    <span id="metaEventStatusPill" class="badge-clean text-[10px]"></span>
+                </div>
+                <h2 id="metaEventTitle" class="text-base font-bold text-slate-900 truncate"></h2>
+                <p id="metaEventInfo" class="text-xs text-slate-500"></p>
+                <p id="metaEventDesc" class="text-xs text-slate-600 line-clamp-1"></p>
+            </div>
+        </div>
+
+        <!-- 2-Column Main Operational Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+            <!-- Left: Ticket Validator Form & Real-time Counters -->
+            <div class="lg:col-span-5 space-y-6">
+                
+                <!-- Ticket Validation Box -->
+                <div id="gateValidatorCard" class="p-6 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-4">
+                    <div class="flex justify-between items-start gap-2">
+                        <div>
+                            <span class="badge-clean badge-brand text-[10px]">VALIDASI ATOMIK SUPABASE</span>
+                            <h2 class="text-base font-bold text-slate-900 mt-1">Validasi Kode Tiket Masuk</h2>
+                            <p class="text-xs text-slate-500">Ketik kode unik teks peserta (contoh: KMP-894205)</p>
+                        </div>
+                        <span class="badge-clean badge-brand text-[10px]">⚡ Cepat</span>
+                    </div>
+
+                    <form onsubmit="handleGateVerification(event)" class="space-y-3">
+                        <div class="flex gap-2">
+                            <input type="text" id="gateCodeInput" required placeholder="KMP-XXXXXX" class="flex-1 px-4 py-2.5 text-base font-mono-code font-bold uppercase tracking-wider rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-orange-500 disabled:opacity-50">
+                            <button type="submit" id="gateSubmitBtn" class="btn-primary py-2.5 px-5 text-xs font-bold shrink-0 disabled:opacity-50">
+                                Validasi &rarr;
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="flex justify-between items-center text-xs">
+                        <span id="gateReadyIndicator" class="text-emerald-700 font-semibold text-[11px]">● Siap verifikasi gerbang</span>
+                        <button type="button" id="btnSampleCode" onclick="fillSampleCode()" class="text-orange-600 font-bold hover:underline text-[11px]">
+                            Isi Sampel Tiket
+                        </button>
+                    </div>
+
+                    <!-- Feedback Alert Box -->
+                    <div id="gateFeedbackAlert" class="hidden p-3.5 rounded-xl border text-xs space-y-0.5"></div>
+                </div>
+
+                <!-- Real-time Attendance Stats -->
+                <div class="p-6 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-4">
+                    <div class="flex justify-between items-center">
+                        <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Statistik Presensi Langsung</h2>
+                        <span class="text-[11px] text-slate-400">Database Supabase</span>
+                    </div>
+
+                    <div class="flex justify-between items-end">
+                        <div>
+                            <span id="statHadirCount" class="text-3xl font-extrabold text-orange-600">0</span>
+                            <span id="statQuotaTotal" class="text-xs font-semibold text-slate-500">/ 0 Kuota</span>
+                        </div>
+                        <span id="statHadirPct" class="badge-clean badge-brand text-xs font-bold">0% Terisi</span>
+                    </div>
+
+                    <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                        <div id="statProgressBar" class="h-full bg-orange-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2.5 text-center text-xs">
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <p class="text-[10px] text-slate-500 font-semibold uppercase">Belum Hadir</p>
+                            <p id="statBelumMasuk" class="text-base font-bold text-slate-900 mt-0.5">0</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <p class="text-[10px] text-slate-500 font-semibold uppercase">Kapasitas</p>
+                            <p id="statKapasitasBox" class="text-base font-bold text-slate-900 mt-0.5">0</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <p class="text-[10px] text-slate-500 font-semibold uppercase">Sisa Kuota</p>
+                            <p id="statSisaKuotaBox" class="text-base font-bold text-orange-600 mt-0.5">0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Participant Manifest Feed & Export -->
+            <div class="lg:col-span-7 space-y-6">
+                <div class="p-6 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-4">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                        <div>
+                            <h2 class="text-base font-bold text-slate-900">Manifest Kehadiran Mahasiswa</h2>
+                            <p class="text-xs text-slate-500">Presensi resmi tercatat di tabel attendances</p>
+                        </div>
+                        <input type="text" id="searchGateLog" onkeyup="filterManifestList()" placeholder="Cari nama atau kode tiket..." class="px-3.5 py-1.5 text-xs rounded-xl border border-slate-200 focus:outline-none focus:border-orange-500">
+                    </div>
+
+                    <div class="flex flex-wrap gap-1.5 text-xs">
+                        <button onclick="setLogFilter('ALL', this)" class="log-filter-btn px-3 py-1 rounded-lg font-bold bg-slate-900 text-white">Semua Peserta</button>
+                        <button onclick="setLogFilter('used', this)" class="log-filter-btn px-3 py-1 rounded-lg font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Sudah Hadir</button>
+                        <button onclick="setLogFilter('active', this)" class="log-filter-btn px-3 py-1 rounded-lg font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Belum Check-in</button>
+                    </div>
+
+                    <div id="gateParticipantFeed" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
+                </div>
+
+                <!-- Export Data Card -->
+                <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                    <div>
+                        <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Rekapitulasi Manifest Resmi</h3>
+                        <p class="text-xs text-slate-500">Unduh data absensi untuk pelaporan evaluasi BEM dan validasi SKK.</p>
+                    </div>
+                    <div class="flex gap-2 shrink-0">
+                        <button onclick="exportAttendanceCSV()" class="btn-secondary py-2 px-3 text-xs font-semibold">
+                            📥 Ekspor CSV
+                        </button>
+                        <button onclick="window.print()" class="btn-secondary py-2 px-3 text-xs font-semibold">
+                            🖨️ Cetak PDF
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal Buat Event Baru -->
+    <div id="createEventModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="max-w-xl w-full bg-white rounded-2xl p-6 sm:p-7 space-y-4 max-h-[92vh] overflow-y-auto shadow-xl animate-fade-up">
+            <div class="flex justify-between items-center border-b border-slate-200 pb-3">
+                <div>
+                    <span class="badge-clean badge-brand text-[10px]">PENGAJUAN AGENDA KAMPUS</span>
+                    <h2 class="text-lg font-bold text-slate-900">Buat Event Baru</h2>
+                </div>
+                <button onclick="toggleCreateEventModal(false)" class="w-8 h-8 rounded-lg bg-slate-100 text-slate-500 font-bold hover:bg-slate-200">✕</button>
+            </div>
+
+            <form onsubmit="handleCreateEventSubmit(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
+                <div class="sm:col-span-2">
+                    <label class="block font-bold text-slate-700 mb-1">Nama Event *</label>
+                    <input type="text" id="evTitleInput" required placeholder="Contoh: Workshop Cloud & Microservices" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-orange-500">
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Kategori *</label>
+                    <select id="evCategoryInput" class="w-full px-3 py-2 font-semibold rounded-xl border border-slate-200 bg-white">
+                        <option value="Teknologi">Teknologi</option>
+                        <option value="Seni Budaya">Seni Budaya</option>
+                        <option value="Karir">Karir</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Organisasi / UKM *</label>
+                    <input type="text" id="evOrgInput" required value="BEM Fasilkom IBI-K57" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Tanggal Acara *</label>
+                    <input type="date" id="evDateInput" required value="2026-12-18" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Mulai *</label>
+                        <input type="time" id="evStartInput" required value="09:00" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Selesai *</label>
+                        <input type="time" id="evEndInput" required value="12:00" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Lokasi Ruangan *</label>
+                    <input type="text" id="evLocInput" required placeholder="Auditorium Graha Widya Tama" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+                </div>
+
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Kapasitas Kuota Mahasiswa *</label>
+                    <input type="number" id="evQuotaInput" required min="1" max="2000" value="150" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label class="block font-bold text-slate-700 mb-1">URL Poster / Banner Acara</label>
+                    <input type="url" id="evBannerInput" value="https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&q=80&w=900" class="w-full px-3 py-2 rounded-xl border border-slate-200">
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label class="block font-bold text-slate-700 mb-1">Deskripsi Kegiatan *</label>
+                    <textarea id="evDescInput" rows="3" required placeholder="Jelaskan tujuan, pembicara, dan materi kegiatan..." class="w-full px-3 py-2 rounded-xl border border-slate-200"></textarea>
+                </div>
+
+                <div class="sm:col-span-2 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-[11px]">
+                    Event yang diajukan panitia akan berstatus <strong>PENDING</strong> dan tersimpan di database Supabase sampai diverifikasi Admin.
+                </div>
+
+                <div class="sm:col-span-2 pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="toggleCreateEventModal(false)" class="btn-secondary py-2 px-4 text-xs">Batal</button>
+                    <button type="submit" id="btnSubmitNewEvent" class="btn-primary py-2 px-5 text-xs font-bold">Ajukan Event &rarr;</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Konfirmasi Tutup Event (OFF) -->
+    <div id="endEventModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="max-w-md w-full bg-white rounded-2xl p-6 space-y-4 shadow-xl animate-fade-up">
+            <h2 class="text-base font-bold text-slate-900">Akhiri Acara Ini?</h2>
+            <p class="text-xs text-slate-600 leading-relaxed">
+                Anda akan mengubah status <strong id="endModalEventTitle" class="text-slate-900"></strong> menjadi <strong>OFF</strong>. Presensi kode gerbang akan dikunci.
+            </p>
+            <div class="pt-2 flex justify-end gap-2">
+                <button type="button" onclick="toggleEndEventModal(false)" class="btn-secondary py-2 px-3 text-xs">Batal</button>
+                <button type="button" onclick="confirmEndEvent()" class="btn-primary py-2 px-4 text-xs bg-rose-600 hover:bg-rose-700">Ya, Akhiri Acara (OFF)</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../../js/api.js"></script>
+    <script>
+        const user = CampusAPI.auth.requireRole(['panitia', 'admin']);
+        let assignedEvents = [];
+        let currentManifest = [];
+        let gateLogFilter = 'ALL';
+
+        if (user) {
+            document.getElementById('officerIdentityLabel').innerText = `${user.name} • ${user.role.toUpperCase()}`;
+            if (user.role === 'admin') {
+                document.getElementById('btnApprovePendingQuick').classList.remove('hidden');
+            }
+        }
+
+        function toggleCreateEventModal(show) {
+            document.getElementById('createEventModal').classList.toggle('hidden', !show);
+        }
+
+        function toggleEndEventModal(show) {
+            document.getElementById('endEventModal').classList.toggle('hidden', !show);
+        }
+
+        async function loadAssignedEvents() {
+            try {
+                const res = await CampusAPI.gate.getAssignedEvents();
+                assignedEvents = res.data || [];
+                const sel = document.getElementById('gateEventSelect');
+                sel.innerHTML = '';
+
+                if (assignedEvents.length === 0) {
+                    sel.innerHTML = `<option value="">Belum ada event yang ditugaskan</option>`;
+                    return;
+                }
+
+                assignedEvents.forEach(ev => {
+                    const st = ev.status.toUpperCase();
+                    sel.innerHTML += `<option value="${ev.id}">${ev.title} [${st}]</option>`;
+                });
+
+                onSelectedEventChange();
+            } catch (err) {
+                CampusAPI.showToast(err.message, "error");
+            }
+        }
+
+        async function onSelectedEventChange() {
+            const eventId = Number(document.getElementById('gateEventSelect').value);
+            const ev = assignedEvents.find(e => e.id === eventId);
+            if (!ev) return;
+
+            // Update UI State
+            const status = ev.status;
+            document.getElementById('eventLifecycleBadge').innerText = `STATUS: ${status.toUpperCase()}`;
+            document.getElementById('eventLifecycleBadge').className = `badge-clean text-[10px] ${status === 'on' ? 'badge-success' : (status === 'pending' ? 'badge-warning' : 'badge-neutral')}`;
+
+            document.getElementById('gateStatusBadge').innerText = status === 'on' ? 'OPERASIONAL GERBANG AKTIF' : (status === 'pending' ? 'MENUNGGU ADMIN' : 'GERBANG DITUTUP');
+            document.getElementById('gateStatusBadge').className = `badge-clean text-[10px] ${status === 'on' ? 'badge-brand' : 'badge-neutral'}`;
+
+            document.getElementById('eventPendingBanner').classList.toggle('hidden', status !== 'pending');
+            document.getElementById('eventClosedBanner').classList.toggle('hidden', status !== 'off');
+            document.getElementById('btnEndEvent').classList.toggle('hidden', status !== 'on');
+            document.getElementById('endModalEventTitle').innerText = ev.title;
+
+            // Form disable if not ON
+            document.getElementById('gateCodeInput').disabled = (status !== 'on');
+            document.getElementById('gateSubmitBtn').disabled = (status !== 'on');
+
+            // Metadata card
+            const metaCard = document.getElementById('selectedEventMetaCard');
+            metaCard.classList.remove('hidden');
+            document.getElementById('selectedEventPosterImg').src = ev.banner_url || 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&q=80&w=600';
+            document.getElementById('metaEventCategory').innerText = ev.category;
+            document.getElementById('metaEventTitle').innerText = ev.title;
+            document.getElementById('metaEventInfo').innerText = `${ev.organizer} • ${ev.event_date} (${ev.start_time} - ${ev.end_time} WIB) • ${ev.location}`;
+            document.getElementById('metaEventDesc').innerText = ev.description || '';
+
+            // Load Attendance Manifest
+            loadManifest(eventId, ev);
+        }
+
+        async function loadManifest(eventId, ev) {
+            try {
+                const res = await CampusAPI.gate.getAttendances(eventId);
+                currentManifest = res.data || [];
+
+                const hadir = currentManifest.filter(t => t.ticket_status === 'used').length;
+                const kapasitas = Number(ev.quota);
+                const terdaftar = currentManifest.length;
+                const sisa = Math.max(0, kapasitas - terdaftar);
+                const pct = kapasitas > 0 ? Math.min(100, Math.round((terdaftar / kapasitas) * 100)) : 0;
+
+                document.getElementById('statHadirCount').innerText = hadir;
+                document.getElementById('statQuotaTotal').innerText = `/ ${kapasitas} (${terdaftar} Terdaftar)`;
+                document.getElementById('statHadirPct').innerText = `${pct}% Terisi`;
+                document.getElementById('statProgressBar').style.width = `${pct}%`;
+                document.getElementById('statBelumMasuk').innerText = Math.max(0, terdaftar - hadir);
+                document.getElementById('statKapasitasBox').innerText = kapasitas;
+                document.getElementById('statSisaKuotaBox').innerText = sisa;
+
+                // Perbarui Tombol Sampel sesuai manifest acara aktif
+                const btnSample = document.getElementById('btnSampleCode');
+                if (btnSample) {
+                    const uncheckin = currentManifest.find(t => t.ticket_status === 'active');
+                    if (uncheckin) {
+                        btnSample.innerText = `Isi Sampel (${uncheckin.ticket_code})`;
+                    } else if (currentManifest.length > 0) {
+                        btnSample.innerText = `Isi Sampel (${currentManifest[0].ticket_code})`;
+                    } else {
+                        btnSample.innerText = `Isi Sampel (Belum ada tiket)`;
+                    }
+                }
+
+                filterManifestList();
+            } catch (err) {
+                CampusAPI.showToast("Gagal memuat manifest: " + err.message, "error");
+            }
+        }
+
+        function fillSampleCode() {
+            const activeTicket = currentManifest.find(t => t.ticket_status === 'active');
+            if (activeTicket) {
+                document.getElementById('gateCodeInput').value = activeTicket.ticket_code;
+                CampusAPI.showToast(`Kode sampel ${activeTicket.ticket_code} dimasukkan.`, "info");
+                return;
+            }
+
+            const usedTicket = currentManifest.find(t => t.ticket_status === 'used');
+            if (usedTicket) {
+                document.getElementById('gateCodeInput').value = usedTicket.ticket_code;
+                CampusAPI.showToast(`Sampel tiket sudah dipakai (${usedTicket.ticket_code}) dimasukkan untuk uji coba BR-05.`, "warning");
+                return;
+            }
+
+            CampusAPI.showToast("Acara ini belum memiliki peserta terdaftar. Silakan pilih 'National Tech Summit' dari daftar acara.", "warning");
+        }
+
+        function selectManifestTicket(code) {
+            document.getElementById('gateCodeInput').value = code;
+            document.getElementById('gateCodeInput').focus();
+            CampusAPI.showToast(`Kode tiket ${code} siap divalidasi!`, "info");
+        }
+
+        async function switchEventAndValidate(targetEventId, code) {
+            const sel = document.getElementById('gateEventSelect');
+            sel.value = targetEventId;
+            await onSelectedEventChange();
+            document.getElementById('gateCodeInput').value = code;
+            await handleGateVerification(new Event('submit'));
+        }
+
+        function setLogFilter(filter, btn) {
+            gateLogFilter = filter;
+            document.querySelectorAll('.log-filter-btn').forEach(b => {
+                b.className = "log-filter-btn px-3 py-1 rounded-lg font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition";
+            });
+            btn.className = "log-filter-btn px-3 py-1 rounded-lg font-bold bg-slate-900 text-white transition";
+            filterManifestList();
+        }
+
+        function filterManifestList() {
+            const search = document.getElementById('searchGateLog').value.toLowerCase().trim();
+            const feed = document.getElementById('gateParticipantFeed');
+            feed.innerHTML = '';
+
+            const filtered = currentManifest.filter(item => {
+                const matchStatus = gateLogFilter === 'ALL' || item.ticket_status === gateLogFilter;
+                const matchSearch = item.participant_name.toLowerCase().includes(search) || item.ticket_code.toLowerCase().includes(search);
+                return matchStatus && matchSearch;
+            });
+
+            if (filtered.length === 0) {
+                feed.innerHTML = `<div class="p-6 text-center text-xs text-slate-400 bg-slate-50 rounded-xl">Belum ada peserta terdaftar pada event ini.</div>`;
+                return;
+            }
+
+            filtered.forEach(t => {
+                const isUsed = t.ticket_status === 'used';
+                feed.innerHTML += `
+                    <div onclick="selectManifestTicket('${t.ticket_code}')" class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-orange-50/60 hover:border-orange-300 transition cursor-pointer flex items-center justify-between gap-3 animate-fade-up" title="Klik untuk menguji validasi tiket ini">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-sm font-bold text-slate-900">${t.participant_name}</span>
+                                <span class="badge-clean badge-neutral text-[9px]">${t.prodi || 'SI'}</span>
+                            </div>
+                            <p class="text-[11px] text-slate-500 mt-0.5">
+                                Kode: <strong class="font-mono-code text-slate-800 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">${t.ticket_code}</strong> • ${t.category_tier || 'Reguler'}
+                            </p>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <span class="badge-clean ${isUsed ? 'badge-success' : 'badge-warning'} text-[10px]">
+                                ${isUsed ? '✓ Hadir' : 'Menunggu'}
+                            </span>
+                            <p class="text-[10px] text-slate-400 mt-0.5">${isUsed ? (new Date(t.checked_in_at).toLocaleTimeString('id-ID') + ' WIB') : 'Klik utk coba'}</p>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        async function handleGateVerification(e) {
+            e.preventDefault();
+            const eventId = Number(document.getElementById('gateEventSelect').value);
+            const input = document.getElementById('gateCodeInput');
+            const code = input.value.trim().toUpperCase();
+            const alertBox = document.getElementById('gateFeedbackAlert');
+
+            alertBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-900', 'bg-rose-50', 'border-rose-300', 'text-rose-900', 'bg-amber-50', 'border-amber-300', 'text-amber-900');
+
+            try {
+                const res = await CampusAPI.gate.checkin(code, eventId, "Gate Utama BEM");
+                alertBox.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-900');
+                alertBox.innerHTML = `
+                    <div class="space-y-1">
+                        <p class="font-bold text-sm text-emerald-900">✓ Valid / Masuk Terverifikasi</p>
+                        <p class="text-xs text-emerald-800">${res.data.participant_name} (${res.data.participant_nim}) berhasil check-in!</p>
+                        <p class="text-[11px] text-emerald-700">Acara: <strong>${res.data.event_title}</strong></p>
+                    </div>
+                `;
+                input.value = '';
+                CampusAPI.showToast("Check-in Berhasil!", "success");
+
+                // Reload Manifest
+                const ev = assignedEvents.find(e => e.id === eventId);
+                loadManifest(eventId, ev);
+            } catch (err) {
+                alertBox.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-900');
+
+                // Cek Aturan Bisnis BR-06: Tiket terdaftar di event lain
+                const isCrossEvent = err.message && err.message.includes('bukan acara yang sedang dibuka');
+                const targetTitle = err.data?.errors?.event_title;
+                const targetId = err.data?.errors?.target_event_id;
+                const matchedEvent = targetId 
+                    ? assignedEvents.find(ev => ev.id === targetId) 
+                    : (targetTitle ? assignedEvents.find(ev => ev.title === targetTitle) : null);
+
+                let extraHtml = '';
+                if (isCrossEvent && matchedEvent) {
+                    extraHtml = `
+                        <div class="mt-2.5 pt-2.5 border-t border-rose-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <span class="text-[11px] font-semibold text-rose-800">
+                                🔒 <strong>Aturan BR-06 Aktif:</strong> Pindah ke acara yang sesuai untuk verifikasi.
+                            </span>
+                            <button type="button" onclick="switchEventAndValidate(${matchedEvent.id}, '${code}')" class="px-3 py-1.5 rounded-lg bg-orange-600 text-white font-bold hover:bg-orange-700 transition text-[11px] shrink-0">
+                                ⤾ Beralih & Validasi di "${matchedEvent.title.substring(0, 24)}..."
+                            </button>
+                        </div>
+                    `;
+                }
+
+                alertBox.innerHTML = `
+                    <div>
+                        <p class="font-bold text-sm text-rose-900">✕ Validasi Ditolak</p>
+                        <p class="text-xs text-rose-800 mt-0.5">${err.message}</p>
+                        ${extraHtml}
+                    </div>
+                `;
+                CampusAPI.showToast(err.message, "error");
+            }
+        }
+
+        async function approveCurrentEvent() {
+            const eventId = Number(document.getElementById('gateEventSelect').value);
+            try {
+                await CampusAPI.events.updateStatus(eventId, 'on');
+                CampusAPI.showToast("Event berhasil disetujui (Status: ON)!", "success");
+                loadAssignedEvents();
+            } catch (err) {
+                CampusAPI.showToast(err.message, "error");
+            }
+        }
+
+        async function confirmEndEvent() {
+            const eventId = Number(document.getElementById('gateEventSelect').value);
+            try {
+                await CampusAPI.events.updateStatus(eventId, 'off');
+                CampusAPI.showToast("Event telah diakhiri (Status: OFF).", "info");
+                toggleEndEventModal(false);
+                loadAssignedEvents();
+            } catch (err) {
+                CampusAPI.showToast(err.message, "error");
+            }
+        }
+
+        async function handleCreateEventSubmit(e) {
+            e.preventDefault();
+            const btn = document.getElementById('btnSubmitNewEvent');
+            btn.disabled = true;
+
+            const payload = {
+                title: document.getElementById('evTitleInput').value.trim(),
+                category: document.getElementById('evCategoryInput').value,
+                organizer: document.getElementById('evOrgInput').value.trim(),
+                event_date: document.getElementById('evDateInput').value,
+                start_time: document.getElementById('evStartInput').value,
+                end_time: document.getElementById('evEndInput').value,
+                location: document.getElementById('evLocInput').value.trim(),
+                quota: Number(document.getElementById('evQuotaInput').value),
+                banner_url: document.getElementById('evBannerInput').value.trim(),
+                description: document.getElementById('evDescInput').value.trim()
+            };
+
+            try {
+                await CampusAPI.events.create(payload);
+                CampusAPI.showToast("Event berhasil dibuat di Supabase!", "success");
+                toggleCreateEventModal(false);
+                e.target.reset();
+                loadAssignedEvents();
+            } catch (err) {
+                CampusAPI.showToast(err.message, "error");
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function exportAttendanceCSV() {
+            if (currentManifest.length === 0) {
+                CampusAPI.showToast("Belum ada data manifest kehadiran untuk diekspor.", "warning");
+                return;
+            }
+
+            let csv = "Kode_Tiket,Nama_Peserta,NIM,Prodi,Kategori,Status,Waktu_CheckIn\n";
+            currentManifest.forEach(t => {
+                csv += `${t.ticket_code},"${t.participant_name}",${t.participant_nim},"${t.prodi || 'SI'}","${t.category_tier || 'Reguler'}",${t.ticket_status},${t.checked_in_at || '-'}\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `manifest-presensi-${document.getElementById('gateEventSelect').value}.csv`;
+            a.click();
+            CampusAPI.showToast("Manifest kehadiran CSV berhasil diunduh!", "success");
+        }
+
+        loadAssignedEvents();
+    </script>
+</body>
+</html>

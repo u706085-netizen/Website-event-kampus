@@ -4,7 +4,7 @@
  * Menguji endpoint api/index.php lewat HTTP lokal + Supabase.
  */
 
-$port = 8124;
+$port = 8000;
 $baseUrl = "http://127.0.0.1:{$port}";
 
 function httpCall(string $url, string $method = 'GET', ?array $body = null, ?string $token = null): array {

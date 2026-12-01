@@ -12,23 +12,35 @@
 
     <!-- Top Navigation -->
     <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex justify-between items-center">
-            <div class="flex items-center gap-3">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex justify-between items-center gap-2">
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
                 <a href="../../index.html" class="shrink-0"><img src="../../assets/img/logo-ibi-k57.png" alt="Logo IBI Kosgoro 1957" class="w-9 h-9 object-contain"></a>
-                <div>
-                    <p class="font-extrabold text-sm text-slate-900 leading-none">CampusPass</p>
-                    <p id="officerIdentityLabel" class="text-[11px] font-semibold text-slate-500">Operasional Panitia & Validasi Gerbang</p>
+                <div class="min-w-0 truncate">
+                    <p class="font-extrabold text-sm text-slate-900 leading-none truncate">CampusPass</p>
+                    <p id="officerIdentityLabel" class="text-[11px] font-semibold text-slate-500 truncate">Operasional Panitia & Validasi Gerbang</p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-3">
+            <div class="hidden md:flex items-center gap-3 shrink-0">
                 <button type="button" onclick="toggleCreateEventModal(true)" class="btn-primary py-2 px-3.5 text-xs font-bold">
                     + Ajukan Event Baru
                 </button>
-                <button type="button" onclick="CampusAPI.auth.logout()" class="text-xs font-bold text-slate-500 hover:text-rose-600 transition">
+                <button type="button" onclick="CampusAPI.auth.logout('login.html')" class="text-xs font-bold text-slate-500 hover:text-rose-600 transition px-2 py-1">
                     Keluar
                 </button>
             </div>
+
+            <button type="button" id="mobilePanitiaMenuBtn" onclick="togglePanitiaMobileMenu()" aria-expanded="false" aria-controls="mobilePanitiaDrawer" aria-label="Buka menu" class="md:hidden p-2 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 transition shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+        </div>
+        <div id="mobilePanitiaDrawer" class="hidden md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-2">
+            <button type="button" onclick="toggleCreateEventModal(true); togglePanitiaMobileMenu()" class="btn-primary w-full py-2.5 text-xs font-bold">
+                + Ajukan Event Baru
+            </button>
+            <button type="button" onclick="CampusAPI.auth.logout('login.html')" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold text-rose-600 hover:bg-rose-50 transition">
+                Keluar
+            </button>
         </div>
     </header>
 
@@ -44,8 +56,8 @@
                 <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight mt-1">Meja Validasi & Presensi Peserta</h1>
             </div>
             
-            <div class="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
-                <select id="gateEventSelect" onchange="onSelectedEventChange()" class="flex-1 sm:w-72 px-3.5 py-2.5 text-xs sm:text-sm font-semibold rounded-xl bg-white border border-slate-200 focus:outline-none focus:border-orange-500">
+            <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 w-full lg:w-auto">
+                <select id="gateEventSelect" onchange="onSelectedEventChange()" class="w-full sm:w-72 px-3.5 py-2.5 text-xs sm:text-sm font-semibold rounded-xl bg-white border border-slate-200 focus:outline-none focus:border-orange-500">
                     <option value="">Memuat event penugasan...</option>
                 </select>
                 
@@ -120,8 +132,8 @@
                     </div>
 
                     <form onsubmit="handleGateVerification(event)" class="space-y-3">
-                        <div class="flex gap-2">
-                            <input type="text" id="gateCodeInput" required placeholder="KMP-XXXXXX" class="flex-1 px-4 py-2.5 text-base font-mono-code font-bold uppercase tracking-wider rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-orange-500 disabled:opacity-50">
+                        <div class="flex flex-col min-[380px]:flex-row gap-2">
+                            <input type="text" id="gateCodeInput" required placeholder="KMP-XXXXXX" class="min-w-0 flex-1 px-4 py-2.5 text-base font-mono-code font-bold uppercase tracking-wider rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-orange-500 disabled:opacity-50">
                             <button type="submit" id="gateSubmitBtn" class="btn-primary py-2.5 px-5 text-xs font-bold shrink-0 disabled:opacity-50">
                                 Validasi &rarr;
                             </button>
@@ -178,12 +190,12 @@
             <!-- Right: Participant Manifest Feed & Export -->
             <div class="lg:col-span-7 space-y-6">
                 <div class="p-6 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-4">
-                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                    <div class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
                         <div>
                             <h2 class="text-base font-bold text-slate-900">Manifest Kehadiran Mahasiswa</h2>
                             <p class="text-xs text-slate-500">Presensi resmi tercatat di tabel attendances</p>
                         </div>
-                        <input type="text" id="searchGateLog" onkeyup="filterManifestList()" placeholder="Cari nama atau kode tiket..." class="px-3.5 py-1.5 text-xs rounded-xl border border-slate-200 focus:outline-none focus:border-orange-500">
+                        <input type="text" id="searchGateLog" onkeyup="filterManifestList()" placeholder="Cari nama atau kode tiket..." class="w-full sm:w-56 px-3.5 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:border-orange-500">
                     </div>
 
                     <div class="flex flex-wrap gap-1.5 text-xs">
@@ -201,11 +213,11 @@
                         <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Rekapitulasi Manifest Resmi</h3>
                         <p class="text-xs text-slate-500">Unduh data absensi untuk pelaporan evaluasi BEM dan validasi SKK.</p>
                     </div>
-                    <div class="flex gap-2 shrink-0">
-                        <button onclick="exportAttendanceCSV()" class="btn-secondary py-2 px-3 text-xs font-semibold">
+                    <div class="flex flex-wrap gap-2 w-full sm:w-auto shrink-0">
+                        <button onclick="exportAttendanceCSV()" class="btn-secondary flex-1 sm:flex-none py-2 px-3 text-xs font-semibold">
                             📥 Ekspor CSV
                         </button>
-                        <button onclick="window.print()" class="btn-secondary py-2 px-3 text-xs font-semibold">
+                        <button onclick="window.print()" class="btn-secondary flex-1 sm:flex-none py-2 px-3 text-xs font-semibold">
                             🖨️ Cetak PDF
                         </button>
                     </div>
@@ -285,9 +297,9 @@
                     Event yang diajukan panitia akan berstatus <strong>PENDING</strong> dan tersimpan di database Supabase sampai diverifikasi Admin.
                 </div>
 
-                <div class="sm:col-span-2 pt-2 flex justify-end gap-2">
-                    <button type="button" onclick="toggleCreateEventModal(false)" class="btn-secondary py-2 px-4 text-xs">Batal</button>
-                    <button type="submit" id="btnSubmitNewEvent" class="btn-primary py-2 px-5 text-xs font-bold">Ajukan Event &rarr;</button>
+                <div class="sm:col-span-2 pt-2 flex flex-col-reverse sm:flex-row justify-end gap-2">
+                    <button type="button" onclick="toggleCreateEventModal(false)" class="btn-secondary w-full sm:w-auto py-2.5 sm:py-2 px-4 text-xs">Batal</button>
+                    <button type="submit" id="btnSubmitNewEvent" class="btn-primary w-full sm:w-auto py-2.5 sm:py-2 px-5 text-xs font-bold">Ajukan Event &rarr;</button>
                 </div>
             </form>
         </div>
@@ -295,21 +307,28 @@
 
     <!-- Modal Konfirmasi Tutup Event (OFF) -->
     <div id="endEventModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="max-w-md w-full bg-white rounded-2xl p-6 space-y-4 shadow-xl animate-fade-up">
+        <div class="max-w-md w-full bg-white rounded-2xl p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto shadow-xl animate-fade-up">
             <h2 class="text-base font-bold text-slate-900">Akhiri Acara Ini?</h2>
             <p class="text-xs text-slate-600 leading-relaxed">
                 Anda akan mengubah status <strong id="endModalEventTitle" class="text-slate-900"></strong> menjadi <strong>OFF</strong>. Presensi kode gerbang akan dikunci.
             </p>
-            <div class="pt-2 flex justify-end gap-2">
-                <button type="button" onclick="toggleEndEventModal(false)" class="btn-secondary py-2 px-3 text-xs">Batal</button>
-                <button type="button" onclick="confirmEndEvent()" class="btn-primary py-2 px-4 text-xs bg-rose-600 hover:bg-rose-700">Ya, Akhiri Acara (OFF)</button>
+            <div class="pt-2 flex flex-col-reverse sm:flex-row justify-end gap-2">
+                <button type="button" onclick="toggleEndEventModal(false)" class="btn-secondary w-full sm:w-auto py-2 px-3 text-xs">Batal</button>
+                <button type="button" onclick="confirmEndEvent()" class="btn-primary w-full sm:w-auto py-2 px-4 text-xs bg-rose-600 hover:bg-rose-700">Ya, Akhiri Acara (OFF)</button>
             </div>
         </div>
     </div>
 
     <script src="../../js/api.js"></script>
     <script>
-        const user = CampusAPI.auth.requireRole(['panitia', 'admin']);
+        const user = CampusAPI.auth.requireRole(['panitia', 'admin'], 'login.html');
+
+        function togglePanitiaMobileMenu() {
+            const drawer = document.getElementById('mobilePanitiaDrawer');
+            const btn = document.getElementById('mobilePanitiaMenuBtn');
+            const isHidden = drawer.classList.toggle('hidden');
+            btn.setAttribute('aria-expanded', String(!isHidden));
+        }
         let assignedEvents = [];
         let currentManifest = [];
         let gateLogFilter = 'ALL';
@@ -485,21 +504,21 @@
             filtered.forEach(t => {
                 const isUsed = t.ticket_status === 'used';
                 feed.innerHTML += `
-                    <div onclick="selectManifestTicket('${t.ticket_code}')" class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-orange-50/60 hover:border-orange-300 transition cursor-pointer flex items-center justify-between gap-3 animate-fade-up" title="Klik untuk menguji validasi tiket ini">
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <span class="text-sm font-bold text-slate-900">${t.participant_name}</span>
-                                <span class="badge-clean badge-neutral text-[9px]">${t.prodi || 'SI'}</span>
+                    <div onclick="selectManifestTicket('${t.ticket_code}')" class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/60 hover:bg-orange-50/60 hover:border-orange-300 transition cursor-pointer flex flex-col min-[400px]:flex-row min-[400px]:items-center justify-between gap-2.5 animate-fade-up" title="Klik untuk menguji validasi tiket ini">
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="text-sm font-bold text-slate-900 truncate">${t.participant_name}</span>
+                                <span class="badge-clean badge-neutral text-[9px] shrink-0">${t.prodi || 'SI'}</span>
                             </div>
-                            <p class="text-[11px] text-slate-500 mt-0.5">
+                            <p class="text-[11px] text-slate-500 mt-0.5 break-words">
                                 Kode: <strong class="font-mono-code text-slate-800 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">${t.ticket_code}</strong> • ${t.category_tier || 'Reguler'}
                             </p>
                         </div>
-                        <div class="text-right shrink-0">
+                        <div class="flex min-[400px]:block items-center justify-between min-[400px]:text-right shrink-0">
                             <span class="badge-clean ${isUsed ? 'badge-success' : 'badge-warning'} text-[10px]">
                                 ${isUsed ? '✓ Hadir' : 'Menunggu'}
                             </span>
-                            <p class="text-[10px] text-slate-400 mt-0.5">${isUsed ? (new Date(t.checked_in_at).toLocaleTimeString('id-ID') + ' WIB') : 'Klik utk coba'}</p>
+                            <p class="text-[10px] text-slate-400 min-[400px]:mt-0.5">${isUsed ? (new Date(t.checked_in_at).toLocaleTimeString('id-ID') + ' WIB') : 'Klik utk coba'}</p>
                         </div>
                     </div>
                 `;
